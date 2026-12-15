@@ -55,8 +55,9 @@ def init_db():
 
 
 def get_welcome():
-    r = db("SELECT value FROM settings WHERE key='welcome'", fetch=True)
-    return r[0]["value"] if r else DEFAULT_WELCOME
+    r = db(“SELECT value FROM settings WHERE key=‘welcome’”, fetch=True)
+    value = r[0][“value”] if r else None
+    return value if value and value.strip() else DEFAULT_WELCOME
 
 
 def fmt_dt(dt_str):
@@ -396,11 +397,10 @@ async def adm_welcome(c: CallbackQuery, state: FSMContext):
 
 @admin.message(EditWelcome.text)
 async def adm_welcome_save(m: Message, state: FSMContext):
-    db("INSERT OR REPLACE INTO settings (key, value) VALUES ('welcome', ?)", (m.text,))
-    await state.clear()
-    await m.answer("Приветствие обновлено ✅", reply_markup=admin_menu())
-
-
+    if not m.text:
+        await m.answer(«Отправьте текст обычным сообщением.»)
+        return
+    db(«INSERT OR REPLACE INTO settings (key, value) VALUES (‘welcome’, ?)», (m.text,))
 # ---------- Запуск ----------
 async def main():
     logging.basicConfig(level=logging.INFO)
